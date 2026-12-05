@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>川大人生模拟器 · Sichuan University Life Simulator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap');
+    :root {
+      --scu-red: #8B1E24;
+      --scu-red-dark: #681217;
+      --scu-gold: #D97706;
+      --scu-cream: #FAF7F2;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--scu-cream);
+      color: #1F2937;
+    }
+    .font-serif-sc {
+      font-family: 'Noto Serif SC', Georgia, serif;
+    }
+    .scu-gradient {
+      background: linear-gradient(135deg, #8B1E24 0%, #5B0E14 100%);
+    }
+    .scu-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E0D8;
+      box-shadow: 0 4px 20px -2px rgba(139, 30, 36, 0.06);
+    }
+    .talent-ssr { border-color: #F59E0B; background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); }
+    .talent-sr { border-color: #8B5CF6; background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%); }
+    .talent-r { border-color: #3B82F6; background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); }
+    .talent-n { border-color: #D1D5DB; background: #F9FAFB; }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="scu-gradient text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" id="nav-home-btn">
+        <div class="w-9 h-9 rounded-full bg-white/15 border border-white/30 flex items-center justify-center font-serif-sc font-bold text-lg">
+          川
+        </div>
+        <div>
+          <h1 class="font-serif-sc font-bold text-base sm:text-lg leading-tight tracking-wide">川大人生模拟器</h1>
+          <p class="text-[11px] text-red-100/80 hidden sm:block">海纳百川 · 有容乃大 · 望江 / 江安 / 华西</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-open-majors" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>专业库 (<span id="nav-major-count">0</span>)</span>
+        </button>
+        <button id="btn-open-gallery" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-300"></i>
+          <span>结局图鉴 <span id="nav-ending-progress">0/0</span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-8">
+
+    <!-- VIEW 1: HOME / COVER -->
+    <section id="view-home" class="fade-in">
+      <div class="scu-card rounded-2xl overflow-hidden">
+        <div class="scu-gradient text-white p-6 sm:p-10 text-center relative overflow-hidden">
+          <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 20% 20%, #fff 1px, transparent 1px), radial-gradient(circle at 80% 80%, #fff 1px, transparent 1px); background-size: 32px 32px;"></div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-medium mb-4">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>四川大学本科全专业 × 多维命运模拟</span>
+          </div>
+          <h2 class="font-serif-sc text-3xl sm:text-5xl font-black tracking-wider mb-3">川大人生模拟器</h2>
+          <p class="text-red-100/90 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+            一张录取通知书，带你开启在<strong>江安明远湖畔</strong>、<strong>望江红瓦楼前</strong>、<strong>华西钟楼之下</strong>的青春之旅。
+            收录川大 42 个学院（系）<strong>141 个本科专业</strong>，随机抽取天赋、分配初始属性、经历真实校内名场面，解锁 <strong>38 种</strong>截然不同的人生结局！
+          </p>
+          <div class="mt-7 flex flex-wrap justify-center gap-3">
+            <button id="btn-start-game" class="px-7 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold text-base shadow-lg shadow-amber-900/30 flex items-center gap-2 transition transform hover:-translate-y-0.5 cursor-pointer">
+              <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+              <span>立即重开川大人生</span>
+            </button>
+            <button id="btn-home-gallery" class="px-5 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-base flex items-center gap-2 transition cursor-pointer">
+              <i data-lucide="award" class="w-5 h-5"></i>
+              <span>查看结局图鉴</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Stats & Feature Highlights -->
+        <div class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white">
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80">
+            <div class="flex items-center gap-2 text-[#8B1E24] font-bold mb-1.5">
+              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              <span>全学科专业覆盖</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">覆盖文理医工农艺管法经等 42 个学院（系）、141 个专业（含八年制临床/口腔、匹兹堡学院、吴玉章学院等）。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80">
+            <div class="flex items-center gap-2 text-[#8B1E24] font-bold mb-1.5">
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+              <span>三校区真实体验</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">江安黑天鹅与青春广场、望江老图书馆与东门夜宵、华西钟楼与临床见习，还原地道川大日常。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80">
+            <div class="flex items-center gap-2 text-[#8B1E24] font-bold mb-1.5">
+              <i data-lucide="git-branch" class="w-5 h-5"></i>
+              <span>38 种多线结局</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">从保研清北、华西名医、大厂架构师、红圈律所，到明远湖黑天鹅之友、极限延毕，等你收集！</p>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+          <span>已累计重开：<strong id="home-run-count" class="text-gray-800">0</strong> 次</span>
+          <span>已解锁结局：<strong id="home-ending-count" class="text-[#8B1E24]">0</strong> / <span id="home-ending-total">38</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TALENT SELECTION -->
+    <section id="view-talents" class="hidden fade-in">
+      <div class="scu-card rounded-2xl p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#8B1E24]">Step 1 / 3 · 天赋抽取</span>
+            <h2 class="font-serif-sc text-2xl font-bold text-gray-900 mt-0.5">十连抽天赋（请任选 3 个）</h2>
+          </div>
+          <button id="btn-reroll-talents" class="px-4 py-2 rounded-xl border border-[#8B1E24] text-[#8B1E24] hover:bg-red-50 text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>重新十连抽</span>
+          </button>
+        </div>
+
+        <div id="talent-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-100">
+          <div class="text-sm text-gray-600">
+            已选择：<span id="selected-talent-count" class="font-bold text-[#8B1E24]">0</span> / 3 个天赋
+          </div>
+          <button id="btn-to-setup" disabled class="px-6 py-2.5 rounded-xl bg-[#8B1E24] hover:bg-[#681217] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold transition cursor-pointer">
+            下一步：分配属性与选择专业 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ATTRIBUTES & MAJOR SELECTION -->
+    <section id="view-setup" class="hidden fade-in space-y-5">
+      <!-- Attributes Card -->
+      <div class="scu-card rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#8B1E24]">Step 2 / 3 · 初始属性</span>
+            <h2 class="font-serif-sc text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">分配你的初始属性点</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600">可用点数：<strong id="attr-points-left" class="text-lg text-[#8B1E24]">20</strong></span>
+            <button id="btn-random-attrs" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-gray-700 text-xs font-semibold transition cursor-pointer">
+              随机分配
+            </button>
+          </div>
+        </div>
+
+        <div id="attr-alloc-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div id="talent-bonus-preview" class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 flex flex-wrap gap-2 items-center"></div>
+      </div>
+
+      <!-- Major Selector Card -->
+      <div class="scu-card rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#8B1E24]">Step 3 / 3 · 志愿填报</span>
+            <h2 class="font-serif-sc text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">选择你的川大本科专业</h2>
+          </div>
+          <button id="btn-random-major" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="dices" class="w-4 h-4"></i>
+            <span>随机调剂（听天由命）</span>
+          </button>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="major-search" type="text" placeholder="搜索专业或学院名称..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#8B1E24]" />
+          </div>
+          <select id="major-category-filter" class="px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:border-[#8B1E24]">
+            <option value="ALL">全部学部与门类</option>
+          </select>
+          <select id="major-college-filter" class="px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:border-[#8B1E24]">
+            <option value="ALL">全部学院 (42个)</option>
+          </select>
+        </div>
+
+        <!-- Selected Major Banner -->
+        <div id="selected-major-banner" class="mb-4 p-4 rounded-xl bg-red-50/80 border border-red-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs text-[#8B1E24] font-semibold">当前志愿：</div>
+            <div id="selected-major-name" class="text-base sm:text-lg font-bold text-gray-900">未选择（请从下方列表点击选择，或点击随机调剂）</div>
+            <div id="selected-major-meta" class="text-xs text-gray-600 mt-0.5"></div>
+          </div>
+          <button id="btn-launch-sim" disabled class="px-6 py-2.5 rounded-xl bg-[#8B1E24] hover:bg-[#681217] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer">
+            踏入川大校门！
+          </button>
+        </div>
+
+        <!-- Major List Grid -->
+        <div id="major-list-container" class="max-h-80 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SIMULATION GAMEPLAY -->
+    <section id="view-game" class="hidden fade-in space-y-4">
+      <div class="scu-card rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="sim-semester-badge" class="px-3 py-1 rounded-full bg-[#8B1E24] text-white text-xs sm:text-sm font-bold">大一 · 上学期</span>
+            <span id="sim-campus-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span id="sim-campus-text">江安校区</span>
+            </span>
+            <span id="sim-major-badge" class="text-xs sm:text-sm font-semibold text-gray-700"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="sim-love-badge" class="px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200 text-xs font-medium">单身贵族</span>
+            <button id="btn-abort-game" class="px-2.5 py-1 rounded-lg text-xs text-gray-500 hover:text-red-700 hover:bg-red-50 transition cursor-pointer">重开</button>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
+          <div class="p-2 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="text-[11px] text-gray-500">智商/学术</div>
+            <div id="stat-iq" class="text-base sm:text-lg font-bold text-indigo-700">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="text-[11px] text-gray-500">魅力/颜值</div>
+            <div id="stat-charm" class="text-base sm:text-lg font-bold text-pink-600">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="text-[11px] text-gray-500">体质/健康</div>
+            <div id="stat-health" class="text-base sm:text-lg font-bold text-emerald-600">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-stone-50 border border-stone-200/70">
+            <div class="text-[11px] text-gray-500">家境/幸运</div>
+            <div id="stat-wealth" class="text-base sm:text-lg font-bold text-amber-600">0</div>
+          </div>
+          <div class="p-2 rounded-xl bg-red-50/70 border border-red-200/70">
+            <div class="text-[11px] text-gray-500">当前绩点 GPA</div>
+            <div id="stat-gpa" class="text-base sm:text-lg font-bold text-[#8B1E24]">3.20</div>
+          </div>
+          <div class="p-2 rounded-xl bg-sky-50/70 border border-sky-200/70">
+            <div class="text-[11px] text-gray-500">快乐/心态</div>
+            <div id="stat-mood" class="text-base sm:text-lg font-bold text-sky-700">80</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Gameplay Area -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 scu-card rounded-2xl p-4 sm:p-5 flex flex-col h-[420px] sm:h-[460px]">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm text-gray-700 flex items-center gap-1.5">
+              <i data-lucide="scroll-text" class="w-4 h-4 text-[#8B1E24]"></i>
+              <span>川大成长日志</span>
+            </h3>
+            <span id="sim-progress-text" class="text-xs text-gray-400">第 1 / 8 学期</span>
+          </div>
+          <div id="sim-log-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-sm"></div>
+        </div>
+
+        <div class="scu-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between bg-gradient-to-b from-white to-stone-50/60">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#8B1E24] mb-1.5" id="choice-tag">本学期抉择</div>
+            <h3 id="choice-title" class="font-serif-sc text-lg font-bold text-gray-900 mb-2">准备迎接新学期</h3>
+            <p id="choice-desc" class="text-sm text-gray-600 leading-relaxed mb-4">点击下方选项决定你这学期的生活重心。</p>
+            <div id="choice-buttons" class="space-y-2.5"></div>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-gray-200/80">
+            <div class="text-[11px] text-gray-500 mb-2">已激活天赋：</div>
+            <div id="sim-active-talents" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ENDING SUMMARY -->
+    <section id="view-ending" class="hidden fade-in">
+      <div class="scu-card rounded-2xl overflow-hidden max-w-3xl mx-auto">
+        <div id="ending-header" class="scu-gradient text-white p-6 sm:p-8 text-center">
+          <div id="ending-rarity-badge" class="inline-block px-3 py-1 rounded-full bg-amber-400 text-gray-900 text-xs font-extrabold tracking-wider mb-3">
+            传说结局 · GOLD
+          </div>
+          <h2 id="ending-title" class="font-serif-sc text-2xl sm:text-4xl font-black mb-2">结局标题</h2>
+          <p id="ending-subtitle" class="text-red-100 text-sm"></p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="p-4 sm:p-5 rounded-xl bg-stone-50 border border-stone-200 text-gray-800 text-sm sm:text-base leading-relaxed" id="ending-story"></div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">毕业成绩单</h4>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center" id="ending-stats-grid"></div>
+          </div>
+
+          <div id="ending-new-badge" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>恭喜！解锁了全新结局图鉴！</span>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button id="btn-copy-result" class="px-5 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span id="copy-btn-text">复制川大战报</span>
+            </button>
+            <button id="btn-ending-gallery" class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="trophy" class="w-4 h-4"></i>
+              <span>查看结局图鉴</span>
+            </button>
+            <button id="btn-play-again" class="px-6 py-2.5 rounded-xl bg-[#8B1E24] hover:bg-[#681217] text-white font-bold text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>再刷一次川大</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ENDING GALLERY -->
+  <div id="modal-gallery" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-sc font-bold text-lg text-gray-900">川大结局图鉴 (<span id="modal-gallery-count">0/38</span>)</h3>
+          <p class="text-xs text-gray-500">探索不同专业、属性与抉择，集齐所有川大人生线！</p>
+        </div>
+        <button id="btn-close-gallery" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="gallery-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MAJOR ENCYCLOPEDIA -->
+  <div id="modal-majors" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-sc font-bold text-lg text-gray-900">四川大学本科专业百科</h3>
+          <p class="text-xs text-gray-500">收录 42 个学院（系）、141 个本科专业及培养校区轨迹</p>
+        </div>
+        <button id="btn-close-majors" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 border-b border-gray-100 bg-stone-50">
+        <input id="encyclopedia-search" type="text" placeholder="快速检索川大专业、学院或校区..." class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:border-[#8B1E24]" />
+      </div>
+      <div id="encyclopedia-list" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <footer class="text-center py-4 text-xs text-gray-400">
+    川大人生模拟器 · 仅供娱乐 · 致敬每一位在望江、江安、华西奔跑的川大人
+  </footer>
+
+<script>
+// ==================== 1. SCU COMPREHENSIVE MAJORS DATA (34 Colleges, 118 Majors) ====================
+const SCU_MAJORS = [
+  // 文学院 & 新闻传播与出版学院
+  { id: 'chinese_lit', name: '汉语言文学', college: '文学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, charm: 1 } },
+  { id: 'chinese_base', name: '汉语言文学（基地班）', college: '文学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'chinese_intl', name: '汉语国际教育', college: '文学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'chinese_lang', name: '汉语言', college: '文学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, charm: 1 } },
+  { id: 'journalism', name: '新闻学', college: '新闻传播与出版学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'broadcast', name: '广播电视学', college: '新闻传播与出版学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'advertising', name: '广告学', college: '新闻传播与出版学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'editing', name: '编辑出版学', college: '新闻传播与出版学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, charm: 1 } },
+  { id: 'new_media', name: '网络与新媒体', college: '新闻传播与出版学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+
+  // 外国语学院
+  { id: 'english', name: '英语', college: '外国语学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'japanese', name: '日语', college: '外国语学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 1, iq: 1 } },
+  { id: 'russian', name: '俄语', college: '外国语学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'french', name: '法语', college: '外国语学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { charm: 2 } },
+  { id: 'spanish', name: '西班牙语', college: '外国语学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { charm: 2 } },
+
+  // 历史文化学院（旅游学院、考古文博学院）
+  { id: 'history', name: '历史学', college: '历史文化学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 2 } },
+  { id: 'history_base', name: '历史学（基地班）', college: '历史文化学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'archaeology', name: '考古学', college: '历史文化学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { health: 2, iq: 1 } },
+  { id: 'museum', name: '文物与博物馆学', college: '历史文化学院', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, charm: 1 } },
+  { id: 'tourism', name: '旅游管理', college: '历史文化学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'mice', name: '会展经济与管理', college: '历史文化学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+
+  // 哲学系 / 古典学系
+  { id: 'philosophy', name: '哲学', college: '哲学系', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 3 } },
+  { id: 'religion', name: '宗教学', college: '哲学系', cat: '人文社科', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 2 } },
+  { id: 'classics', name: '古典学', college: '古典学系', cat: '人文社科', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2, charm: 1 } },
+
+  // 经济学院 / 法学院 / 国际关系学院 / 马克思主义学院
+  { id: 'economics', name: '经济学', college: '经济学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 1, wealth: 1 } },
+  { id: 'finance', name: '金融学', college: '经济学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 3, bonus: { wealth: 2, iq: 1 } },
+  { id: 'fin_eng', name: '金融工程', college: '经济学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2, wealth: 1 } },
+  { id: 'intl_trade', name: '国际经济与贸易', college: '经济学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 1, wealth: 1 } },
+  { id: 'nat_econ', name: '国民经济管理', college: '经济学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, wealth: 1 } },
+  { id: 'fiscal', name: '财政学', college: '经济学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, wealth: 1 } },
+  { id: 'law', name: '法学', college: '法学院', cat: '经管法政', years: 4, campus: '全程江安', diff: 4, bonus: { iq: 2, charm: 1 } },
+  { id: 'intl_pol', name: '国际政治', college: '国际关系学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'marxism', name: '马克思主义理论', college: '马克思主义学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, charm: 1 } },
+
+  // 公共管理学院 & 商学院
+  { id: 'pub_admin', name: '行政管理', college: '公共管理学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'labor_sec', name: '劳动与社会保障', college: '公共管理学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 1, iq: 1 } },
+  { id: 'land_res', name: '土地资源管理', college: '公共管理学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 1, health: 1 } },
+  { id: 'archival', name: '档案学', college: '公共管理学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 2 } },
+  { id: 'info_res', name: '信息资源管理', college: '公共管理学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { iq: 2 } },
+  { id: 'social_work', name: '社会工作', college: '公共管理学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'acca', name: '会计学（ACCA）', college: '商学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 4, bonus: { wealth: 2, iq: 1 } },
+  { id: 'fin_mgmt', name: '财务管理', college: '商学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 3, bonus: { wealth: 2 } },
+  { id: 'marketing', name: '市场营销', college: '商学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'hrm', name: '人力资源管理', college: '商学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'ind_eng_biz', name: '工业工程', college: '商学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'mgmt_sci', name: '管理科学', college: '商学院', cat: '经管法政', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+
+  // 艺术学院 & 体育学院
+  { id: 'fine_arts', name: '美术学', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 2, bonus: { charm: 2 } },
+  { id: 'painting', name: '绘画', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 2, bonus: { charm: 2 } },
+  { id: 'cn_painting', name: '中国画', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 2, bonus: { charm: 2 } },
+  { id: 'calligraphy', name: '书法学', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 2, bonus: { charm: 1, iq: 1 } },
+  { id: 'vis_comm', name: '视觉传达设计', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 3, bonus: { charm: 2 } },
+  { id: 'env_design', name: '环境设计', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 3, bonus: { charm: 2 } },
+  { id: 'animation', name: '动画', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 3, bonus: { charm: 2 } },
+  { id: 'director', name: '广播电视编导', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 3, bonus: { charm: 3 } },
+  { id: 'music_perf', name: '音乐表演', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 2, bonus: { charm: 3 } },
+  { id: 'dance_perf', name: '舞蹈表演', college: '艺术学院', cat: '艺术体育', years: 4, campus: '全程江安', diff: 2, bonus: { charm: 2, health: 1 } },
+  { id: 'pe_edu', name: '体育教育', college: '体育学院', cat: '艺术体育', years: 4, campus: '江安→望江', diff: 2, bonus: { health: 3 } },
+  { id: 'soc_sports', name: '社会体育指导与管理', college: '体育学院', cat: '艺术体育', years: 4, campus: '江安→望江', diff: 2, bonus: { health: 3 } },
+
+  // 理学基础学科（数、物、化、生）
+  { id: 'math', name: '数学与应用数学', college: '数学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 5, bonus: { iq: 3 } },
+  { id: 'math_base', name: '数学与应用数学（基地班）', college: '数学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 5, bonus: { iq: 4 } },
+  { id: 'info_comp', name: '信息与计算科学', college: '数学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 3 } },
+  { id: 'statistics', name: '统计学', college: '数学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2, wealth: 1 } },
+  { id: 'math_econ', name: '数学经济学双学士学位', college: '数学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 5, bonus: { iq: 3, wealth: 1 } },
+  { id: 'math_ai', name: '数学与智能科技双学士学位', college: '数学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 5, bonus: { iq: 4 } },
+  { id: 'physics', name: '物理学', college: '物理学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 5, bonus: { iq: 3 } },
+  { id: 'physics_base', name: '物理学（基地班）', college: '物理学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 5, bonus: { iq: 4 } },
+  { id: 'nuclear', name: '核工程与核技术', college: '物理学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2, health: 1 } },
+  { id: 'microelec', name: '微电子科学与工程', college: '物理学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 3 } },
+  { id: 'chemistry', name: '化学', college: '化学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'chem_base', name: '化学（基地班）', college: '化学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 3 } },
+  { id: 'app_chem', name: '应用化学', college: '化学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'biosci', name: '生物科学', college: '生命科学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'biosci_base', name: '生物科学（基地班）', college: '生命科学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 3 } },
+  { id: 'biotech', name: '生物技术', college: '生命科学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'ecology', name: '生态学', college: '生命科学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 3, bonus: { health: 2, iq: 1 } },
+  { id: 'comp_bio', name: '计算生物学双学士学位', college: '生命科学学院', cat: '理学基础', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 3 } },
+
+  // 工学与信息类
+  { id: 'ee_info', name: '电子信息工程', college: '电子信息学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'comm_eng', name: '通信工程', college: '电子信息学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'opto', name: '光电信息科学与工程', college: '电子信息学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'mse', name: '材料科学与工程', college: '材料科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'new_energy_mat', name: '新能源材料与器件', college: '材料科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'mech', name: '机械设计制造及其自动化', college: '机械工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2, health: 1 } },
+  { id: 'meas_ctrl', name: '测控技术与仪器', college: '机械工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'mat_form', name: '材料成型及控制工程', college: '机械工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 1, health: 1 } },
+  { id: 'ind_design', name: '工业设计', college: '机械工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { charm: 2 } },
+  { id: 'ee_auto', name: '电气工程及其自动化', college: '电气工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'automation', name: '自动化', college: '电气工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'cs', name: '计算机科学与技术', college: '计算机学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 4, bonus: { iq: 3 } },
+  { id: 'ai', name: '人工智能', college: '人工智能学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 5, bonus: { iq: 3 } },
+  { id: 'iot', name: '物联网工程', college: '计算机学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 4, bonus: { iq: 2 } },
+  { id: 'cs_fin', name: '计算与金融双学士学位', college: '计算机学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 5, bonus: { iq: 3, wealth: 1 } },
+  { id: 'se', name: '软件工程', college: '软件学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 4, bonus: { iq: 2 } },
+  { id: 'cybersec', name: '网络空间安全', college: '网络空间安全学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 4, bonus: { iq: 3 } },
+  { id: 'infosec', name: '信息安全', college: '网络空间安全学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 4, bonus: { iq: 3 } },
+  { id: 'arch', name: '建筑学（五年制）', college: '建筑与环境学院', cat: '工学信息', years: 5, campus: '江安→望江', diff: 4, bonus: { charm: 1, iq: 2 } },
+  { id: 'civil', name: '土木工程', college: '建筑与环境学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { health: 2 } },
+  { id: 'env_eng', name: '环境工程', college: '建筑与环境学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 1, health: 1 } },
+  { id: 'eng_mech', name: '工程力学', college: '建筑与环境学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'hydro', name: '水利水电工程', college: '水利水电学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { health: 2, iq: 1 } },
+  { id: 'hydrology', name: '水文与水资源工程', college: '水利水电学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 1, health: 1 } },
+  { id: 'agri_hydro', name: '农业水利工程', college: '水利水电学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { health: 2 } },
+  { id: 'energy_power', name: '能源与动力工程', college: '水利水电学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'underground', name: '城市地下空间工程', college: '水利水电学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { health: 2 } },
+  { id: 'chem_eng', name: '化学工程与工艺', college: '化学工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'pharma_eng', name: '制药工程', college: '化学工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'bio_eng', name: '生物工程', college: '化学工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'proc_equip', name: '过程装备与控制工程', college: '化学工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 1, health: 1 } },
+  { id: 'light_chem', name: '轻化工程', college: '轻工科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { iq: 2 } },
+  { id: 'food_sci', name: '食品科学与工程', college: '轻工科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { health: 2 } },
+  { id: 'textile', name: '纺织工程', college: '轻工科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 1, iq: 1 } },
+  { id: 'fashion', name: '服装与服饰设计', college: '轻工科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 2, bonus: { charm: 2 } },
+  { id: 'smart_design', name: '智能工程与创意设计', college: '轻工科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 3, bonus: { charm: 1, iq: 1 } },
+  { id: 'polymer', name: '高分子材料与工程', college: '高分子科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'bme', name: '生物医学工程', college: '生物医学工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'med_info', name: '医学信息工程', college: '生物医学工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+  { id: 'aerospace', name: '航空航天工程', college: '空天科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 3 } },
+  { id: 'flight_ctrl', name: '飞行器控制与信息工程', college: '空天科学与工程学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 3 } },
+  { id: 'disaster', name: '应急管理与安全工程', college: '灾后重建与管理学院', cat: '工学信息', years: 4, campus: '全程江安', diff: 3, bonus: { health: 2, iq: 1 } },
+  { id: 'carbon', name: '碳中和科学与工程', college: '碳中和未来技术学院', cat: '工学信息', years: 4, campus: '江安→望江', diff: 4, bonus: { iq: 2 } },
+
+  // 中外合作 & 拔尖学院
+  { id: 'scupi_ie', name: '工业工程（匹兹堡）', college: '匹兹堡学院', cat: '中外合作/拔尖', years: 4, campus: '全程江安', diff: 4, bonus: { wealth: 2, iq: 1 } },
+  { id: 'scupi_me', name: '机械设计制造（匹兹堡）', college: '匹兹堡学院', cat: '中外合作/拔尖', years: 4, campus: '全程江安', diff: 4, bonus: { wealth: 2, iq: 1 } },
+  { id: 'scupi_mse', name: '材料科学与工程（匹兹堡）', college: '匹兹堡学院', cat: '中外合作/拔尖', years: 4, campus: '全程江安', diff: 4, bonus: { wealth: 2, iq: 1 } },
+  { id: 'scupi_cs', name: '计算机科学（匹兹堡）', college: '匹兹堡学院', cat: '中外合作/拔尖', years: 4, campus: '全程江安', diff: 4, bonus: { wealth: 2, iq: 2 } },
+  { id: 'scupi_ee', name: '电子信息工程（匹兹堡）', college: '匹兹堡学院', cat: '中外合作/拔尖', years: 4, campus: '全程江安', diff: 4, bonus: { wealth: 2, iq: 1 } },
+  { id: 'wuyuzhang', name: '吴玉章学院（拔尖创新班）', college: '吴玉章学院', cat: '中外合作/拔尖', years: 4, campus: '江安→望江', diff: 5, bonus: { iq: 4 } },
+
+  // 华西医学
+  { id: 'clin_8', name: '临床医学（八年制）', college: '华西临床医学院', cat: '华西医学', years: 8, campus: '江安→华西', diff: 5, bonus: { iq: 3, health: 1 } },
+  { id: 'clin_5', name: '临床医学（五年制）', college: '华西临床医学院', cat: '华西医学', years: 5, campus: '江安→华西', diff: 5, bonus: { iq: 2, health: 1 } },
+  { id: 'nursing', name: '护理学', college: '华西临床医学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { charm: 1, health: 2 } },
+  { id: 'med_lab', name: '医学检验技术', college: '华西临床医学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { iq: 2 } },
+  { id: 'med_img', name: '医学影像技术', college: '华西临床医学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { iq: 2 } },
+  { id: 'optometry', name: '眼视光学', college: '华西临床医学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { iq: 2 } },
+  { id: 'rehab_pt', name: '康复物理治疗', college: '华西临床医学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { health: 2, charm: 1 } },
+  { id: 'rehab_ot', name: '康复作业治疗', college: '华西临床医学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { charm: 2 } },
+  { id: 'stoma_8', name: '口腔医学（八年制）', college: '华西口腔医学院', cat: '华西医学', years: 8, campus: '江安→华西', diff: 5, bonus: { iq: 3, wealth: 1 } },
+  { id: 'stoma_5', name: '口腔医学（五年制）', college: '华西口腔医学院', cat: '华西医学', years: 5, campus: '江安→华西', diff: 5, bonus: { iq: 2, wealth: 1 } },
+  { id: 'stoma_tech', name: '口腔医学技术', college: '华西口腔医学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { iq: 2 } },
+  { id: 'basic_med', name: '基础医学（基地班）', college: '华西基础医学与法医学院', cat: '华西医学', years: 5, campus: '江安→华西', diff: 4, bonus: { iq: 3 } },
+  { id: 'forensic', name: '法医学', college: '华西基础医学与法医学院', cat: '华西医学', years: 5, campus: '江安→华西', diff: 4, bonus: { iq: 2, health: 1 } },
+  { id: 'prev_med', name: '预防医学（五年制）', college: '华西公共卫生学院', cat: '华西医学', years: 5, campus: '江安→华西', diff: 3, bonus: { iq: 2 } },
+  { id: 'nutrition', name: '食品卫生与营养学', college: '华西公共卫生学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { health: 2 } },
+  { id: 'sanitation', name: '卫生检验与检疫', college: '华西公共卫生学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 3, bonus: { iq: 2 } },
+  { id: 'pharmacy', name: '药学', college: '华西药学院', cat: '华西医学', years: 4, campus: '江安→华西', diff: 4, bonus: { iq: 2 } },
+  { id: 'clin_pharm', name: '临床药学（五年制）', college: '华西药学院', cat: '华西医学', years: 5, campus: '江安→华西', diff: 4, bonus: { iq: 2 } }
+];
+
+// ==================== 2. TALENTS POOL ====================
+const TALENTS_POOL = [
+  { id: 't_wyz', name: '吴玉章光环', rarity: 'ssr', desc: '智商+3，科研与保研成功率大幅提升', effect: { iq: 3 } },
+  { id: 't_rich', name: '锦里世家', rarity: 'ssr', desc: '家境+4，每月生活费无忧，出国交换不发愁', effect: { wealth: 4 } },
+  { id: 't_face', name: '青春广场颜王', rarity: 'ssr', desc: '魅力+4，百团大战一呼百应，桃花运爆棚', effect: { charm: 4 } },
+  { id: 't_iron', name: '江安铁人', rarity: 'sr', desc: '体质+3，早八狂奔、长桥逆风骑车不喘气', effect: { health: 3 } },
+  { id: 't_gpa', name: '绩点收割机', rarity: 'sr', desc: '智商+2，选课必中水课大神，期末考试稳如老狗', effect: { iq: 2 } },
+  { id: 't_swan', name: '黑天鹅亲和力', rarity: 'sr', desc: '魅力+1、快乐+10，明远湖黑天鹅从不追着你啄', effect: { charm: 1, mood: 10 } },
+  { id: 't_chili', name: '成都火锅免疫体', rarity: 'r', desc: '体质+2，吃遍东门郭家桥冒菜串串绝不拉肚子', effect: { health: 2 } },
+  { id: 't_bus', name: '校车卡点大师', rarity: 'r', desc: '体质+1、智商+1，望江江安校车永远刚好坐上最后一排', effect: { health: 1, iq: 1 } },
+  { id: 't_lib', name: '江安图书馆常客', rarity: 'r', desc: '智商+2，总能在考试周抢到带插座的靠窗位', effect: { iq: 2 } },
+  { id: 't_social', name: '百团大战社牛', rarity: 'r', desc: '魅力+2，大一加了8个社团还顺便当了部长', effect: { charm: 2 } },
+  { id: 't_sleep', name: '早八永动机', rarity: 'r', desc: '体质+2，7:50起床8:15准时出现在一教B座', effect: { health: 2 } },
+  { id: 't_luck', name: '华西锦鲤', rarity: 'sr', desc: '家境+1、魅力+1、智商+1，转专业/夏令营运气爆棚', effect: { wealth: 1, charm: 1, iq: 1 } },
+  { id: 't_bike', name: '小红车漂移手', rarity: 'n', desc: '体质+1，江安长桥下坡不捏刹车', effect: { health: 1 } },
+  { id: 't_tea', name: '望江老茶客', rarity: 'n', desc: '魅力+1，在望江荷花池边晒太阳就能想通人生', effect: { charm: 1 } },
+  { id: 't_night', name: '熬夜修仙党', rarity: 'n', desc: '智商+1、体质-1，凌晨三点写代码/背解剖精神抖擞', effect: { iq: 1, health: -1 } },
+  { id: 't_food', name: '东门美食家', rarity: 'n', desc: '家境+1，对西门商业街和郭家桥小吃如数家珍', effect: { wealth: 1 } },
+  { id: 't_rain', name: '成都梅雨适应者', rarity: 'n', desc: '体质+1，江安一连下两周雨也不觉得潮', effect: { health: 1 } },
+  { id: 't_cat', name: '流浪猫投喂员', rarity: 'n', desc: '魅力+1，围合楼下的橘猫每天准时等你', effect: { charm: 1 } }
+];
+
+// ==================== 3. ENDINGS DATABASE (38 ENDINGS) ====================
+const ENDINGS = [
+  { id: 'e_phd_top', title: '清北/常春藤直博大佬', rarity: 'SSR', tag: '学术巅峰', desc: '你在本科期间发表高水平论文，以近乎满分的绩点直博国内外顶尖学府，成为川大校园里的传说级学长/学姐。' },
+  { id: 'e_huaxi_chief', title: '华西金字招牌主治医', rarity: 'SSR', tag: '医学殿堂', desc: '经历多年魔鬼规培与科研洗礼，你正式入职华西医院/华西口腔医院，手握手术刀或牙钻，成为患者信赖的青年名医。' },
+  { id: 'e_wuyuzhang_star', title: '吴玉章杰出荣誉毕业生', rarity: 'SSR', tag: '拔尖之星', desc: '你带着最高荣誉奖章走出望江校门，跨学科的视野让你无论在学术界还是产业界都熠熠生辉。' },
+  { id: 'e_startup_king', title: '成都高新区独角兽创始人', rarity: 'SSR', tag: '创业传奇', desc: '大创项目孵化的点子竟然跑通了商业闭环！毕业两年后你的公司在天府软件园拿到B轮融资，回校做创业分享。' },
+  { id: 'e_nature', title: '本科一作登顶顶刊', rarity: 'SSR', tag: '科研天选', desc: '导师半夜激动地给你发消息：论文被顶级期刊接收了！本科生一作的履历让你收割了全球名校Offer。' },
+
+  { id: 'e_big_tech', title: '大厂核心研发架构师', rarity: 'SR', tag: '高薪码农', desc: '刷穿了LeetCode、熬过了江安图书馆的无数个夜晚，你顺利拿下北上广深及成都大厂SP Offer，年薪可观。' },
+  { id: 'e_red_circle', title: '红圈所精英律师', rarity: 'SR', tag: '法政精英', desc: '法考高分飘过，江安法学院的案例研讨打下扎实功底，你成功入职国内顶级红圈律所，西装革履穿梭于CBD。' },
+  { id: 'e_finance_elite', title: '投行/量化金融新贵', rarity: 'SR', tag: '金融才俊', desc: '凭借过硬的数理或ACCA证书，你在陆家嘴与金融城之间游刃有余，成为同学聚会里大家最想请教理财的人。' },
+  { id: 'e_scu_master', title: '川大本硕连读留校派', rarity: 'SR', tag: '爱川如家', desc: '你太爱成都的安逸与川大的包容了，果断保研留在本校，继续在望江或华西享受“七年之痒”的校园生活。' },
+  { id: 'e_overseas_g5', title: 'QS前20名校留学生', rarity: 'SR', tag: '国际视野', desc: '高GPA配上亮眼的语言成绩和科研实习，你背起行囊飞往海外名校深造，偶尔在异国他乡无比想念川大东门冒菜。' },
+  { id: 'e_aerospace_hero', title: '大国重器航天军工工程师', rarity: 'SR', tag: '国之栋梁', desc: '带着川大工科的扎实训练，你进入航天院所或国家重点实验室，投身国之重器研发，把论文写在祖国大地上。' },
+  { id: 'e_grid', title: '国家电网/央企核心骨干', rarity: 'SR', tag: '稳稳幸福', desc: '秋招一路绿灯，你顺利签约省级电网公司或大型央企，工作稳定福利优厚，周末还能约室友回川大打球。' },
+  { id: 'e_xuandiao', title: '选调生扎根天府基层', rarity: 'SR', tag: '家国情怀', desc: '怀着经世济民的理想，你考取定向选调生，从基层一线做起，在巴蜀大地上书写川大人的担当。' },
+  { id: 'e_couple_win', title: '双双上岸的神仙眷侣', rarity: 'SR', tag: '爱情事业', desc: '从江安白石桥牵手到望江红瓦楼，你们互相督促、共同进步，最终双双保研同一座城市，羡慕哭一众单身狗。' },
+  { id: 'e_influencer', title: '百万粉丝川大校友UP主', rarity: 'SR', tag: '自媒体王', desc: '你拍摄的《川大三校区生存指南》和《明远湖黑天鹅观察日记》全网爆火，毕业后直接成立个人工作室！' },
+
+  { id: 'e_kaoyan_1', title: '一战上岸985研究生', rarity: 'R', tag: '考研逆袭', desc: '在江安图书馆啃完最后一本真题，初试复试一路逆风翻盘，终于在春天收到了心仪院校的拟录取通知。' },
+  { id: 'e_kaoyan_2', title: '二战成硕的孤勇者', rarity: 'R', tag: '坚持到底', desc: '虽然一战差了那么几分，但你在租屋里咬牙坚持了一年，终于在第二年成功上岸，这段经历让你无比强大。' },
+  { id: 'e_transfer_win', title: '转专业逆袭跨界大神', rarity: 'R', tag: '跨界奇才', desc: '你凭着一股狠劲通过了严苛的转专业笔试面试，成功跨入心仪热门专业，实现了大学生涯的华丽转身。' },
+  { id: 'e_teacher', title: '重点中学金牌名师', rarity: 'R', tag: '春风化雨', desc: '站在成都名校的三尺讲台上，你把川大的治学精神传递给下一代，每年寒暑假都有学生来看望你。' },
+  { id: 'e_designer', title: '独立文创与设计主理人', rarity: 'R', tag: '美学生活', desc: '艺术学院和创意设计赋予你的审美没有白费，你在玉林路开了一家充满川蜀韵味的设计工作室。' },
+  { id: 'e_civil_serv', title: '成功上岸的体制内青年', rarity: 'R', tag: '平稳致远', desc: '行测申论刷题破万，你顺利通过省考，过上了朝九晚五、下班去九眼桥散步的规律生活。' },
+  { id: 'e_athlete', title: '全运会赛场上的川大健儿', rarity: 'R', tag: '体育之光', desc: '你在校运会和全国大学生锦标赛上屡破纪录，成为体育界的耀眼新星。' },
+  { id: 'e_museum', title: '三星堆/川博青年研究员', rarity: 'R', tag: '文博守护', desc: '带着川大考古与历史学的深厚底蕴，你投身巴蜀古文明发掘与保护，每天与千年文物对话。' },
+  { id: 'e_lab_master', title: '企业研发中心首席实验员', rarity: 'R', tag: '硬核工科', desc: '高分子、化工与材料的无数次实验造就了你极强的动手能力，毕业即成为行业龙头企业的研发骨干。' },
+  { id: 'e_hotpot_boss', title: '成都网红火锅/茶馆老板', rarity: 'R', tag: '烟火人生', desc: '你发现做科研不如做生意快乐，毕业后在望江东门盘下一家店面，凭着川大校友口碑日进斗金。' },
+
+  { id: 'e_normal_grad', title: '平平淡淡才是真 · 顺利毕业', rarity: 'N', tag: '普通人', desc: '没有惊天动地的履历，但按时修完了所有学分，和室友在青春广场拍了毕业照，去一家稳妥的公司上班。' },
+  { id: 'e_swan_friend', title: '明远湖黑天鹅之友', rarity: 'N', tag: '搞笑彩蛋', desc: '四年里你被明远湖黑天鹅追过十几次，反而摸清了它们的脾气，拍出的黑天鹅摄影集竟获得了校级一等奖！' },
+  { id: 'e_bus_waiter', title: '望江江安校车永恒守望者', rarity: 'N', tag: '通勤大师', desc: '你精准掌握了早高峰校车的每一分钟发车规律，四年累计乘坐校车超过500次，在车上睡完了半个大学。' },
+  { id: 'e_foodie', title: '川大三校区美食活地图', rarity: 'N', tag: '干饭之魂', desc: '从江安东门烧烤、西园一餐到望江郭家桥、华西五食堂，你胖了二十斤，但也收获了最纯粹的快乐。' },
+  { id: 'e_pe_01', title: '体测差0.1秒的传奇', rarity: 'N', tag: '体育魔咒', desc: '绩点3.8却差点被1000米/800米体测卡住毕业证，大四下补测冲线那一刻你热泪盈眶。' },
+  { id: 'e_single_king', title: '青春广场四年单身贵族', rarity: 'N', tag: '寡王本王', desc: '四年里你帮室友出谋划策追到了对象，自己却专注学业和游戏，江湖人称“川大情感理论大师”。' },
+  { id: 'e_delay', title: '极限延毕 · 校园留守儿童', rarity: 'N', tag: '遗憾警告', desc: '因为毕业论文实验数据没跑通（或选修学分差了1分），你不得不延期半年毕业，看着室友离校独自在图书馆赶工。' },
+  { id: 'e_dropout', title: '学分危机 · 遗憾退学重开', rarity: 'N', tag: '惨烈翻车', desc: '沉迷通宵游戏或连续挂科触发退学警示，你不得不提前告别川大。不过人生还长，随时可以点击“再刷一次”！' },
+  { id: 'e_gap_year', title: '川西骑行GAP YEAR', rarity: 'N', tag: '自由灵魂', desc: '毕业后你没有急着找工作，而是约上两个车协好友沿着318国道骑行进藏，去寻找旷野的风。' },
+  { id: 'e_club_god', title: '百团大战传奇会长', rarity: 'N', tag: '社团达人', desc: '你的大学一半时间都在“凤凰展翅”和社团活动里度过，人脉遍布川大42个学院。' },
+  { id: 'e_sleep_god', title: '围合宿舍睡神', rarity: 'N', tag: '躺平大师', desc: '在江安围合的被窝里度过了无数个成都阴雨天，虽然成绩平平，但心理健康度高达100%！' },
+  { id: 'e_coder_burn', title: '熬夜Debug秃头预警', rarity: 'N', tag: '工科日常', desc: '为了赶课程设计和竞赛DDL，你的发际线悄悄后移了两厘米，但好在代码终于跑通了！' },
+  { id: 'e_clinical_burn', title: '背完《系统解剖学》的勇士', rarity: 'N', tag: '医学生之魂', desc: '无论未来去向何方，能把厚如砖头的医学教材背得滚瓜烂熟，你已经是精神意义上的超人。' }
+];
+
+// ==================== 4. INTERACTIVE EVENTS & RANDOM LOGS ====================
+const SEMESTER_CHOICES = [
+  {
+    id: 'c_freshman_1',
+    minSem: 1, maxSem: 1,
+    title: '百团大战与社团招新',
+    desc: '江安青春广场上人山人海，各路社团学长学姐热情招新。刚入学的你打算如何安排大一上学期？',
+    options: [
+      { text: '专心去江安图书馆刷高数和英语，抢占绩点先机', effect: { iq: 2, gpa: 0.25, mood: -5 }, log: '你在江安图书馆靠窗座位稳扎稳打，期中考试高数拿了95分！' },
+      { text: '加入学生会或热门社团，结识来自五湖四海的朋友', effect: { charm: 2, mood: 10, gpa: -0.05 }, log: '你在百团大战中大放异彩，认识了一群志同道合的小伙伴。' },
+      { text: '加入川大车协/夜跑团，每天沿江安河畔锻炼身体', effect: { health: 2, mood: 8 }, log: '江安河畔的晚风见证了你的汗水，体测满分轻松拿下！' }
+    ]
+  },
+  {
+    id: 'c_swan',
+    minSem: 2, maxSem: 4,
+    title: '明远湖黑天鹅的凝视',
+    desc: '去一教赶早八路过明远湖时，一只气势汹汹的黑天鹅张开翅膀朝你走来，周围同学纷纷掏出手机。',
+    options: [
+      { text: '淡定掏出面包屑，尝试用爱感化它', effect: { charm: 1, mood: 10 }, flag: 'swan_friend', log: '黑天鹅居然优雅地吃下了面包，旁边的学妹/学弟对你投来赞赏的目光。' },
+      { text: '三十六计走为上策，拔腿狂奔冲向一教', effect: { health: 1, mood: -3 }, log: '你在长桥上跑出了百米冲刺的速度，虽有些狼狈但成功准时签到！' },
+      { text: '掏出相机抓拍黑天鹅表情包发上校园墙', effect: { charm: 2, mood: 8 }, flag: 'viral_post', log: '你的照片在川大校园墙收获了3000+点赞，成了小网红！' }
+    ]
+  },
+  {
+    id: 'c_major_transfer',
+    minSem: 2, maxSem: 2,
+    title: '大一下学期：转专业窗口开启',
+    desc: '川大开放了转专业报名通道，周围不少同学跃跃欲试，而你自己的专业课也渐入佳境。你的选择是？',
+    options: [
+      { text: '冲刺热门专业转专业考核，挑战自我！', reqIq: 6, effect: { iq: 1, gpa: 0.1, mood: -8 }, flag: 'transfer_try', log: '你熬夜恶补跨专业课程，成功通过面试完成华丽转身！（未达标则稳住原专业）' },
+      { text: '深耕本专业，主动联系导师进实验室/课题组打杂', effect: { iq: 2, gpa: 0.15, mood: -5 }, flag: 'research', log: '你早早进入课题组跟师兄师姐学做科研，大一就摸到了学术前沿的门槛。' },
+      { text: '兼顾学业与生活，周末去东门/春熙路探索成都美食', effect: { mood: 12, health: 1, wealth: -1 }, flag: 'foodie', log: '你吃遍了成都大街小巷，幸福感拉满，体重也悄悄涨了五斤。' }
+    ]
+  },
+  {
+    id: 'c_competition',
+    minSem: 3, maxSem: 5,
+    title: '大创与“互联网+”学科竞赛',
+    desc: '室友拉你组队参加国家级大学生创新创业训练计划和学科竞赛，但这意味着接下来半年几乎没有周末。',
+    options: [
+      { text: '接下核心任务！通宵改PPT和实验方案冲刺国奖', effect: { iq: 3, health: -2, mood: -8, gpa: 0.15 }, flag: 'comp_win', log: '经过数次推翻重来，你们的团队一路杀进决赛斩获大奖！' },
+      { text: '拉上企业资源尝试落地商业化创业孵化', effect: { wealth: 2, charm: 2, health: -1 }, flag: 'startup', log: '你们的项目居然拿到了第一笔种子轮天使投资，商业嗅觉初现！' },
+      { text: '婉拒内卷，专注准备英语四六级/雅思托福与专业课', effect: { iq: 1, gpa: 0.2, mood: 5 }, flag: 'lang_ready', log: '你的英语成绩突飞猛进，为未来保研或海外深造打下了坚实基础。' }
+    ]
+  },
+  {
+    id: 'c_love',
+    minSem: 3, maxSem: 6,
+    title: '长桥晚风里的心动瞬间',
+    desc: '在江安长桥的夕阳下或望江图书馆的书架旁，你和一个总是偶遇的TA四目相对，似乎彼此都有点意思。',
+    options: [
+      { text: '鼓起勇气约TA一起去吃郭家桥/东门串串，顺便表白！', reqCharm: 5, effect: { charm: 2, mood: 15, gpa: 0.05 }, flag: 'love_try', log: '晚风很甜，串串很香，你们约好一起在川大努力变得更优秀！' },
+      { text: '先从一起去自习室刷题开始，做彼此的“学习搭子”', effect: { iq: 2, gpa: 0.2, mood: 8 }, log: '两个学霸互相监督，绩点双双起飞！' },
+      { text: '心里只有学术与暴富，恋爱只会影响我拔刀的速度', effect: { iq: 2, wealth: 1, mood: 2 }, log: '你冷静转身回到工位，代码和文献不会背叛你。' }
+    ]
+  },
+  {
+    id: 'c_campus_switch',
+    minSem: 5, maxSem: 5,
+    title: '大三学年：跨校区生活开启',
+    desc: '高年级的钟声敲响，许多学院搬迁至望江或华西校区（留守江安的同学也开启了专业核心课模式）。面对新环境：',
+    options: [
+      { text: '每天泡在望江文理/工学/华西医学图书馆，准备保研夏令营', effect: { iq: 3, gpa: 0.2, health: -1 }, flag: 'baoyan_prep', log: '红瓦老楼里的灯光陪伴你到深夜，你的简历越来越耀眼。' },
+      { text: '去成都高新区/天府软件园/律所/医院开启高强度实习', effect: { wealth: 2, charm: 2, health: -1 }, flag: 'intern', log: '真实的职场与临床见习让你脱胎换骨，拿到了留用口头Offer！' },
+      { text: '在望江荷花池喝茶写生、顺便考个教资/专业资格证', effect: { charm: 1, mood: 10, iq: 1 }, log: '你考取了含金量满满的职业资格证书，心态无比松弛。' }
+    ]
+  },
+  {
+    id: 'c_pe_test',
+    minSem: 4, maxSem: 6,
+    title: '一年一度的体测大关',
+    desc: '体测季又双叒叕来了！1000米/800米、引体向上/仰卧起坐、立定跳远，这关系到评优评奖甚至毕业证！',
+    options: [
+      { text: '提前一个月每天晚上去体育场加练冲刺', effect: { health: 3, mood: 5 }, log: '体测成绩直接优秀！再也不用担心被体测拖后腿。' },
+      { text: '靠日常积累硬着头皮上场拼一把', effect: { health: 1, mood: -4 }, flag: 'pe_risk', log: '冲过终点线那一刻你差点原地升天，好在勉强及格。' },
+      { text: '佛系对待，大不了大四下再补测', effect: { mood: 2, health: -1 }, flag: 'pe_delay', log: '你决定把体测的烦恼留给未来的自己。' }
+    ]
+  },
+  {
+    id: 'c_senior_path',
+    minSem: 7, maxSem: 10,
+    title: '毕业季十字路口：未来去向',
+    desc: '大学生活进入最后冲刺阶段，室友们有的拿到了保研通知，有的在秋招群里疯狂投简历，有的在图书馆背政治。你决定：',
+    options: [
+      { text: '全力冲刺保研夏令营 / 海外名校申请', effect: { iq: 2, gpa: 0.15, mood: -5 }, flag: 'path_grad', log: '你精心打磨个人陈述和面试，向梦想中的顶尖学府发起冲击！' },
+      { text: '海投秋招名企/选调生/医院招聘，早日实现经济独立', effect: { charm: 2, wealth: 2, health: -1 }, flag: 'path_job', log: '你穿梭在望江体育馆双选会和各场宣讲会之间，斩获多个面试邀请！' },
+      { text: '背水一战考研/法考/公考，在图书馆战斗到最后一刻', effect: { iq: 3, health: -2, mood: -8 }, flag: 'path_exam', log: '披星戴月、早出晚归，你在自习室写下了厚厚一叠笔记。' }
+    ]
+  }
+];
+
+const RANDOM_FLAVOR_EVENTS = {
+  common: [
+    '周末和室友骑小红车穿过江安长桥，去西门吃了一顿热气腾腾的钵钵鸡。',
+    '成都连下了五天细雨，围合宿舍阳台挂满了衣服，你决定点一份冒菜安慰自己。',
+    '在校园网抢选修课时手速如风，成功抢到传说中的“神仙给分课”！',
+    '“凤凰展翅”文化艺术节开幕，你在青春广场听了一场露天音乐会。',
+    '早八差一分钟迟到，你在二教电梯口和十几个同学一起狂奔爬楼梯。',
+    '深夜十一点半，东门烧烤摊的烟火气治愈了你一天的学习疲惫。',
+    '在四川大学博物馆新馆逛了一下午，被馆藏的巴蜀文物与动植物标本震撼到。',
+    '望江-江安校车排队排到拐弯，好在赶上了发车前的最后两个座位。'
+  ],
+  '华西医学': [
+    '你在华西老八教啃完了厚如砖头的《系统解剖学》，感觉自己强得可怕。',
+    '华西钟楼下的银杏叶黄了，你在去实验室的路上拍下了一张绝美风景照。',
+    '在华西医院见习跟台，被带教老师严谨细致的医德深深打动。',
+    '口腔实操课上你雕出了一颗堪称艺术品的石膏牙，获得老师点名表扬！'
+  ],
+  '工学信息': [
+    '课程设计前夜，你的代码/仿真模型终于在凌晨两点跑通，全寝室发出欢呼。',
+    '在工科实验楼焊电路板/做材料测试一下午，虽然累但成就感满满。',
+    '参加全国大学生智能车/数学建模竞赛，连续三天靠冰美式续命。'
+  ],
+  '理学基础': [
+    '高数/泛函分析期中考试难度爆表，但你凭借扎实推导稳居年级前10%。',
+    '在基础学科拔尖计划学术沙龙上，大牛教授的报告让你豁然开朗。',
+    '实验室里滴定/测数据一坐就是半天，严谨的科研习惯已经刻进DNA。'
+  ],
+  '人文社科': [
+    '在文理图书馆借了十本专著，在望江荷花池边读完了一整本经典。',
+    '专业课论文选题被老师夸赞“非常有学术洞察力”，鼓励你投核心期刊。',
+    '新闻采访/田野调查跑遍了成都老街巷，写出的深度报道登上校报头条。'
+  ],
+  '经管法政': [
+    '模拟法庭辩论赛上你作为主辩手舌战群儒，赢得全场掌声。',
+    '和团队熬夜打磨商业案例分析大赛，拿下了西南赛区特等奖！',
+    'CFA/CPA/法考的备考资料堆满书桌，你每天都在高效率刷题中度过。'
+  ],
+  '艺术体育': [
+    '在艺术学院画室/排练厅通宵打磨毕业设计作品，灵感源源不断。',
+    '校运会赛场上你奋力冲刺，为学院拿下了关键的团体积分！',
+    '去川西采风写生一周，壮丽的雪山草原化作了你画笔下的绝美色彩。'
+  ],
+  '中外合作/拔尖': [
+    '全英文专业课Pre顺利完成，外教教授对你流利的口语和逻辑赞不绝口。',
+    '参与国际学术交流营，与海外高校同学组队完成跨文化科研项目。'
+  ]
+};
+
+// ==================== 5. GAME STATE ====================
+const state = {
+  talentsDrawn: [],
+  selectedTalents: [],
+  allocAttrs: { iq: 5, charm: 5, health: 5, wealth: 5 },
+  pointsLeft: 0,
+  selectedMajor: null,
+  sim: null,
+  unlockedEndings: [],
+  runCount: 0
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('scu_sim_save_v1');
+    if (raw) {
+      const data = JSON.parse(raw);
+      state.unlockedEndings = Array.isArray(data.unlockedEndings) ? data.unlockedEndings : [];
+      state.runCount = typeof data.runCount === 'number' ? data.runCount : 0;
+    }
+  } catch (e) {}
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem('scu_sim_save_v1', JSON.stringify({
+      unlockedEndings: state.unlockedEndings,
+      runCount: state.runCount
+    }));
+  } catch (e) {}
+}
+
+// ==================== 6. VIEW NAVIGATION ====================
+const VIEWS = ['view-home', 'view-talents', 'view-setup', 'view-game', 'view-ending'];
+function showView(id) {
+  VIEWS.forEach(v => {
+    const el = document.getElementById(v);
+    if (v === id) el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateHeaderStats() {
+  document.getElementById('nav-major-count').textContent = SCU_MAJORS.length;
+  document.getElementById('nav-ending-progress').textContent = `${state.unlockedEndings.length}/${ENDINGS.length}`;
+  document.getElementById('home-run-count').textContent = state.runCount;
+  document.getElementById('home-ending-count').textContent = state.unlockedEndings.length;
+  document.getElementById('home-ending-total').textContent = ENDINGS.length;
+}
+
+// ==================== 7. STEP 1: TALENTS ====================
+function drawTalents() {
+  const shuffled = [...TALENTS_POOL].sort(() => Math.random() - 0.5);
+  state.talentsDrawn = shuffled.slice(0, 10);
+  state.selectedTalents = [];
+  renderTalents();
+}
+
+function renderTalents() {
+  const grid = document.getElementById('talent-grid');
+  grid.innerHTML = '';
+  const rarityMap = {
+    ssr: { label: '传说', cls: 'talent-ssr', badge: 'bg-amber-500 text-white' },
+    sr:  { label: '史诗', cls: 'talent-sr',  badge: 'bg-purple-600 text-white' },
+    r:   { label: '稀有', cls: 'talent-r',   badge: 'bg-blue-600 text-white' },
+    n:   { label: '普通', cls: 'talent-n',   badge: 'bg-gray-500 text-white' }
+  };
+
+  state.talentsDrawn.forEach(t => {
+    const isSel = state.selectedTalents.some(s => s.id === t.id);
+    const r = rarityMap[t.rarity];
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `text-left p-3.5 rounded-xl border-2 transition cursor-pointer flex items-start justify-between gap-2 ${r.cls} ${isSel ? 'ring-2 ring-[#8B1E24] ring-offset-1 shadow-md' : 'opacity-90 hover:opacity-100'}`;
+    card.innerHTML = `
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.badge}">${r.label}</span>
+          <span class="font-bold text-sm text-gray-900">${t.name}</span>
+        </div>
+        <p class="text-xs text-gray-600">${t.desc}</p>
+      </div>
+      <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${isSel ? 'bg-[#8B1E24] border-[#8B1E24] text-white' : 'border-gray-300 bg-white'}">
+        ${isSel ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      const idx = state.selectedTalents.findIndex(s => s.id === t.id);
+      if (idx >= 0) {
+        state.selectedTalents.splice(idx, 1);
+      } else {
+        if (state.selectedTalents.length >= 3) return;
+        state.selectedTalents.push(t);
+      }
+      renderTalents();
+    });
+    grid.appendChild(card);
+  });
+
+  document.getElementById('selected-talent-count').textContent = state.selectedTalents.length;
+  document.getElementById('btn-to-setup').disabled = state.selectedTalents.length !== 3;
+  lucide.createIcons();
+}
+
+// ==================== 8. STEP 2 & 3: SETUP ATTRS & MAJORS ====================
+const ATTR_META = [
+  { key: 'iq', name: '智商 / 学术力', desc: '决定绩点上限、竞赛科研与保研成功率', color: 'text-indigo-700' },
+  { key: 'charm', name: '魅力 / 社交力', desc: '影响社团竞选、面试表现与校园桃花运', color: 'text-pink-600' },
+  { key: 'health', name: '体质 / 抗压值', desc: '关系早八出勤、体测过关与熬夜抗造能力', color: 'text-emerald-600' },
+  { key: 'wealth', name: '家境 / 幸运值', desc: '影响生活费余量、留学交换与创业容错率', color: 'text-amber-600' }
+];
+
+function initSetupScreen() {
+  randomizeAttrs();
+  populateMajorFilters();
+  renderMajorList();
+  renderTalentPreview();
+}
+
+function randomizeAttrs() {
+  let rem = 20;
+  const vals = { iq: 0, charm: 0, health: 0, wealth: 0 };
+  const keys = ['iq', 'charm', 'health', 'wealth'];
+  while (rem > 0) {
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    if (vals[k] < 10) {
+      vals[k]++;
+      rem--;
+    }
+  }
+  state.allocAttrs = vals;
+  state.pointsLeft = 0;
+  renderAttrAllocator();
+}
+
+function renderAttrAllocator() {
+  document.getElementById('attr-points-left').textContent = state.pointsLeft;
+  const list = document.getElementById('attr-alloc-list');
+  list.innerHTML = '';
+
+  ATTR_META.forEach(a => {
+    const val = state.allocAttrs[a.key];
+    const row = document.createElement('div');
+    row.className = 'p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-3';
+    row.innerHTML = `
+      <div>
+        <div class="font-bold text-sm ${a.color}">${a.name}</div>
+        <div class="text-[11px] text-gray-500">${a.desc}</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-attr="${a.key}" data-delta="-1" class="attr-btn w-7 h-7 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 font-bold text-gray-700 cursor-pointer">-</button>
+        <span class="w-6 text-center font-extrabold text-base text-gray-900">${val}</span>
+        <button type="button" data-attr="${a.key}" data-delta="1" class="attr-btn w-7 h-7 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 font-bold text-gray-700 cursor-pointer">+</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll('.attr-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.attr;
+      const d = parseInt(btn.dataset.delta, 10);
+      if (d > 0 && state.pointsLeft > 0 && state.allocAttrs[k] < 10) {
+        state.allocAttrs[k]++;
+        state.pointsLeft--;
+        renderAttrAllocator();
+      } else if (d < 0 && state.allocAttrs[k] > 0) {
+        state.allocAttrs[k]--;
+        state.pointsLeft++;
+        renderAttrAllocator();
+      }
+    });
+  });
+}
+
+function renderTalentPreview() {
+  const box = document.getElementById('talent-bonus-preview');
+  box.innerHTML = '<span class="font-bold">已选天赋：</span>' + state.selectedTalents.map(t =>
+    `<span class="px-2 py-0.5 rounded-md bg-white border border-amber-300 text-amber-900 font-medium">${t.name} (${t.desc.split('，')[0]})</span>`
+  ).join('');
+}
+
+function populateMajorFilters() {
+  const catSel = document.getElementById('major-category-filter');
+  const colSel = document.getElementById('major-college-filter');
+  const cats = [...new Set(SCU_MAJORS.map(m => m.cat))];
+  const cols = [...new Set(SCU_MAJORS.map(m => m.college))];
+
+  catSel.innerHTML = '<option value="ALL">全部学部与门类</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  colSel.innerHTML = `<option value="ALL">全部学院 (${cols.length}个)</option>` + cols.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function renderMajorList() {
+  const q = document.getElementById('major-search').value.trim().toLowerCase();
+  const cat = document.getElementById('major-category-filter').value;
+  const col = document.getElementById('major-college-filter').value;
+
+  const filtered = SCU_MAJORS.filter(m => {
+    if (cat !== 'ALL' && m.cat !== cat) return false;
+    if (col !== 'ALL' && m.college !== col) return false;
+    if (q && !m.name.toLowerCase().includes(q) && !m.college.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const container = document.getElementById('major-list-container');
+  container.innerHTML = '';
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-gray-400">未找到匹配的川大专业，请换个关键词试试</div>';
+    return;
+  }
+
+  filtered.forEach(m => {
+    const isSel = state.selectedMajor && state.selectedMajor.id === m.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `text-left p-3 rounded-xl border transition cursor-pointer ${isSel ? 'bg-red-50 border-[#8B1E24] ring-1 ring-[#8B1E24]' : 'bg-white border-gray-200 hover:border-red-300 hover:bg-stone-50'}`;
+    btn.innerHTML = `
+      <div class="flex items-start justify-between gap-1.5">
+        <div class="font-bold text-sm text-gray-900 leading-snug">${m.name}</div>
+        <span class="px-1.5 py-0.5 rounded bg-stone-100 text-[10px] font-semibold text-gray-600 shrink-0">${m.years}年</span>
+      </div>
+      <div class="text-xs text-gray-500 mt-1 flex items-center justify-between">
+        <span>${m.college}</span>
+        <span class="text-[11px] text-[#8B1E24]/80">${m.campus}</span>
+      </div>
+    `;
+    btn.addEventListener('click', () => selectMajor(m));
+    container.appendChild(btn);
+  });
+}
+
+function selectMajor(m) {
+  state.selectedMajor = m;
+  document.getElementById('selected-major-name').textContent = `${m.college} · ${m.name}`;
+  const bonusStr = Object.entries(m.bonus).map(([k, v]) => {
+    const map = { iq: '智商', charm: '魅力', health: '体质', wealth: '家境' };
+    return `${map[k]}+${v}`;
+  }).join('，');
+  document.getElementById('selected-major-meta').textContent = `学制：${m.years}年 | 校区轨迹：${m.campus} | 专业难度：${'★'.repeat(m.diff)} | 培养加成：${bonusStr}`;
+  document.getElementById('btn-launch-sim').disabled = false;
+  renderMajorList();
+}
+
+// ==================== 9. STEP 4: SIMULATION ENGINE ====================
+function startSimulation() {
+  if (!state.selectedMajor) return;
+  const m = state.selectedMajor;
+
+  const stats = { ...state.allocAttrs, gpa: 3.20, mood: 80 };
+  state.selectedTalents.forEach(t => {
+    if (t.effect.iq) stats.iq += t.effect.iq;
+    if (t.effect.charm) stats.charm += t.effect.charm;
+    if (t.effect.health) stats.health += t.effect.health;
+    if (t.effect.wealth) stats.wealth += t.effect.wealth;
+    if (t.effect.mood) stats.mood += t.effect.mood;
+  });
+  Object.entries(m.bonus).forEach(([k, v]) => {
+    stats[k] = (stats[k] || 0) + v;
+  });
+
+  stats.gpa = Math.min(4.0, Math.max(2.2, +(2.9 + stats.iq * 0.06 - m.diff * 0.05).toFixed(2)));
+  stats.mood = Math.min(100, stats.mood);
+
+  const totalSemesters = m.years === 8 ? 12 : (m.years === 5 ? 10 : 8);
+
+  state.sim = {
+    major: m,
+    talents: [...state.selectedTalents],
+    stats,
+    sem: 1,
+    totalSemesters,
+    flags: new Set(),
+    inLove: false,
+    logs: []
+  };
+
+  state.runCount++;
+  saveProgress();
+  updateHeaderStats();
+
+  document.getElementById('sim-log-list').innerHTML = '';
+  showView('view-game');
+  addLog(`🎓 你拿着四川大学【${m.college} · ${m.name}】录取通知书，在江安校区开启了全新的大学生活！`, 'highlight');
+  renderSimUI();
+  loadSemesterChoice();
+}
+
+function getSemesterLabel(sem) {
+  const grade = Math.ceil(sem / 2);
+  const term = sem % 2 === 1 ? '上学期' : '下学期';
+  const gradeNames = ['大一', '大二', '大三', '大四', '大五', '研/博阶段'];
+  return `${gradeNames[grade - 1] || '高年级'} · ${term}`;
+}
+
+function getCurrentCampus(sem, major) {
+  if (major.campus === '全程江安') return '江安校区';
+  if (sem <= 4) return '江安校区';
+  return major.campus.includes('华西') ? '华西校区' : '望江校区';
+}
+
+function addLog(text, type = 'normal') {
+  state.sim.logs.push({ sem: getSemesterLabel(state.sim.sem), text, type });
+  const list = document.getElementById('sim-log-list');
+  const item = document.createElement('div');
+  const cls = type === 'highlight'
+    ? 'bg-red-50 border-red-200 text-[#681217] font-medium'
+    : type === 'choice'
+      ? 'bg-amber-50/70 border-amber-200 text-gray-800'
+      : 'bg-stone-50 border-stone-200/70 text-gray-700';
+  item.className = `p-3 rounded-xl border ${cls} fade-in`;
+  item.innerHTML = `<span class="text-[11px] font-bold text-[#8B1E24] mr-1.5">[${getSemesterLabel(state.sim.sem)}]</span>${text}`;
+  list.appendChild(item);
+  list.scrollTop = list.scrollHeight;
+}
+
+function renderSimUI() {
+  const s = state.sim;
+  document.getElementById('sim-semester-badge').textContent = getSemesterLabel(s.sem);
+  document.getElementById('sim-campus-text').textContent = getCurrentCampus(s.sem, s.major);
+  document.getElementById('sim-major-badge').textContent = s.major.name;
+  document.getElementById('sim-progress-text').textContent = `第 ${s.sem} / ${s.totalSemesters} 学期`;
+
+  const loveBadge = document.getElementById('sim-love-badge');
+  loveBadge.textContent = s.inLove ? '热恋中 ❤' : '单身贵族';
+  loveBadge.className = s.inLove
+    ? 'px-2.5 py-1 rounded-full bg-pink-500 text-white text-xs font-semibold'
+    : 'px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200 text-xs font-medium';
+
+  document.getElementById('stat-iq').textContent = s.stats.iq;
+  document.getElementById('stat-charm').textContent = s.stats.charm;
+  document.getElementById('stat-health').textContent = s.stats.health;
+  document.getElementById('stat-wealth').textContent = s.stats.wealth;
+  document.getElementById('stat-gpa').textContent = s.stats.gpa.toFixed(2);
+  document.getElementById('stat-mood').textContent = s.stats.mood;
+
+  const tBox = document.getElementById('sim-active-talents');
+  tBox.innerHTML = s.talents.map(t => `<span class="px-2 py-0.5 rounded bg-stone-100 border border-stone-200 text-[11px] text-gray-700">${t.name}</span>`).join('');
+}
+
+function loadSemesterChoice() {
+  const s = state.sim;
+  let pool = SEMESTER_CHOICES.filter(c => s.sem >= c.minSem && s.sem <= c.maxSem && !s.flags.has('done_' + c.id));
+  if (pool.length === 0) {
+    pool = [{
+      id: 'gen_' + s.sem,
+      title: `${getSemesterLabel(s.sem)}：期末与日常规划`,
+      desc: `本学期在【${getCurrentCampus(s.sem, s.major)}】的专业课节奏明显加快，你打算把主要精力放在哪？`,
+      options: [
+        { text: '泡图书馆猛刷专业课与高分论文，稳住GPA', effect: { iq: 1, gpa: 0.14, mood: -4 }, log: '你泡在图书馆自习室刷完了所有重点，期末成绩单非常亮眼。' },
+        { text: '接外包/做家教/参加实习积累履历与零花钱', effect: { wealth: 2, charm: 1, gpa: -0.04 }, log: '你的实操履历越来越丰富，银行卡余额也涨了一截！' },
+        { text: '规律作息、坚持运动、和朋友逛吃成都', effect: { health: 2, mood: 10 }, log: '你保持了绝佳的身心状态，每天都精力充沛！' }
+      ]
+    }];
+  }
+
+  const choice = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('choice-tag').textContent = `${getSemesterLabel(s.sem)} · 关键抉择`;
+  document.getElementById('choice-title').textContent = choice.title;
+  document.getElementById('choice-desc').textContent = choice.desc;
+
+  const btnBox = document.getElementById('choice-buttons');
+  btnBox.innerHTML = '';
+  choice.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'w-full text-left p-3 rounded-xl border border-gray-200 bg-white hover:border-[#8B1E24] hover:bg-red-50/40 text-xs sm:text-sm font-medium text-gray-800 transition cursor-pointer shadow-2xs';
+    btn.textContent = opt.text;
+    btn.addEventListener('click', () => handleChoice(choice, opt));
+    btnBox.appendChild(btn);
+  });
+}
+
+function handleChoice(choice, opt) {
+  const s = state.sim;
+  s.flags.add('done_' + choice.id);
+
+  const ef = opt.effect || {};
+  if (ef.iq) s.stats.iq = Math.max(0, s.stats.iq + ef.iq);
+  if (ef.charm) s.stats.charm = Math.max(0, s.stats.charm + ef.charm);
+  if (ef.health) s.stats.health = Math.max(0, s.stats.health + ef.health);
+  if (ef.wealth) s.stats.wealth = Math.max(0, s.stats.wealth + ef.wealth);
+  if (ef.mood) s.stats.mood = Math.max(0, Math.min(100, s.stats.mood + ef.mood));
+  if (ef.gpa) s.stats.gpa = Math.max(1.5, Math.min(4.0, +(s.stats.gpa + ef.gpa).toFixed(2)));
+
+  if (opt.flag === 'love_try') {
+    if (s.stats.charm >= 5 || Math.random() < 0.6) {
+      s.inLove = true;
+      s.flags.add('love_win');
+      addLog('💘 ' + opt.log + '（恭喜脱单！）', 'choice');
+    } else {
+      s.stats.mood = Math.max(0, s.stats.mood - 10);
+      addLog('💔 对方发来“你是个很好的人”，但你依然帅气地去吃完了那顿串串。', 'choice');
+    }
+  } else if (opt.flag === 'transfer_try') {
+    if (s.stats.iq >= 7 || s.talents.some(t => t.id === 't_luck')) {
+      s.flags.add('transfer_success');
+      addLog('🎉 ' + opt.log, 'choice');
+    } else {
+      addLog('😅 转专业面试差了临门一脚，不过你在原专业也找到了新的热爱。', 'choice');
+    }
+  } else {
+    if (opt.flag) s.flags.add(opt.flag);
+    addLog(opt.log, 'choice');
+  }
+
+  const catPool = RANDOM_FLAVOR_EVENTS[s.major.cat] || [];
+  const allFlavors = [...RANDOM_FLAVOR_EVENTS.common, ...catPool];
+  const flavor = allFlavors[Math.floor(Math.random() * allFlavors.length)];
+  addLog(flavor, 'normal');
+
+  if (s.stats.gpa < 1.8 && s.sem >= 4 && Math.random() < 0.35) {
+    finishSimulation('e_dropout');
+    return;
+  }
+
+  if (s.sem >= s.totalSemesters) {
+    const endingId = resolveEnding();
+    finishSimulation(endingId);
+  } else {
+    s.sem++;
+    renderSimUI();
+    loadSemesterChoice();
+  }
+}
+
+// ==================== 10. ENDING RESOLUTION LOGIC ====================
+function resolveEnding() {
+  const s = state.sim;
+  const st = s.stats;
+  const m = s.major;
+  const f = s.flags;
+
+  if (f.has('research') && st.gpa >= 3.85 && st.iq >= 12) return 'e_nature';
+  if ((m.cat === '华西医学' && (m.id.includes('clin') || m.id.includes('stoma'))) && st.gpa >= 3.5 && st.iq >= 9) return 'e_huaxi_chief';
+  if (m.id === 'wuyuzhang' && st.gpa >= 3.6) return 'e_wuyuzhang_star';
+  if (f.has('startup') && st.wealth >= 9 && st.charm >= 7) return 'e_startup_king';
+  if (st.gpa >= 3.8 && st.iq >= 11 && (f.has('path_grad') || f.has('baoyan_prep'))) return 'e_phd_top';
+
+  if (s.inLove && st.gpa >= 3.45 && Math.random() < 0.65) return 'e_couple_win';
+  if (f.has('viral_post') && st.charm >= 8) return 'e_influencer';
+  if ((m.id === 'cs' || m.id === 'se' || m.id === 'ai' || m.id === 'cybersec' || m.id === 'scupi_cs') && st.iq >= 8 && st.gpa >= 3.2) return 'e_big_tech';
+  if (m.id === 'law' && st.iq >= 8 && st.gpa >= 3.3) return 'e_red_circle';
+  if ((m.college === '经济学院' || m.college === '商学院') && st.wealth >= 7 && st.gpa >= 3.3) return 'e_finance_elite';
+  if ((m.id === 'aerospace' || m.id === 'flight_ctrl' || m.id === 'nuclear') && st.iq >= 8) return 'e_aerospace_hero';
+  if ((m.college === '电气工程学院' || m.college === '水利水电学院') && st.gpa >= 3.2) return 'e_grid';
+  if (st.wealth >= 9 && f.has('lang_ready')) return 'e_overseas_g5';
+  if (f.has('baoyan_prep') && st.gpa >= 3.5) return 'e_scu_master';
+  if (f.has('path_job') && st.charm >= 8 && st.iq >= 7) return 'e_xuandiao';
+
+  if (f.has('transfer_success')) return 'e_transfer_win';
+  if (f.has('path_exam') && st.iq >= 8) return 'e_kaoyan_1';
+  if (f.has('path_exam') && st.iq >= 6) return 'e_kaoyan_2';
+  if (m.cat === '艺术体育' && m.college === '体育学院' && st.health >= 9) return 'e_athlete';
+  if (m.cat === '艺术体育' && st.charm >= 7) return 'e_designer';
+  if ((m.id === 'archaeology' || m.id === 'museum' || m.id === 'history' || m.id === 'history_base') && st.iq >= 7) return 'e_museum';
+  if ((m.college === '高分子科学与工程学院' || m.college === '化学工程学院' || m.college === '材料科学与工程学院') && st.iq >= 7) return 'e_lab_master';
+  if (f.has('foodie') && st.wealth >= 7) return 'e_hotpot_boss';
+  if (m.cat === '人文社科' && st.charm >= 7) return 'e_teacher';
+  if (st.gpa >= 3.1 && st.iq >= 7 && f.has('path_job')) return 'e_civil_serv';
+
+  if (st.gpa < 2.2) return 'e_delay';
+  if (f.has('pe_delay') && st.health < 6) return 'e_pe_01';
+  if (f.has('swan_friend')) return 'e_swan_friend';
+  if (f.has('foodie')) return 'e_foodie';
+  if (m.cat === '华西医学') return 'e_clinical_burn';
+  if (m.cat === '工学信息' && st.health < 6) return 'e_coder_burn';
+  if (s.talents.some(t => t.id === 't_bus')) return 'e_bus_waiter';
+  if (!s.inLove && st.charm >= 6) return 'e_single_king';
+  if (st.mood >= 90) return 'e_sleep_god';
+  if (st.charm >= 8) return 'e_club_god';
+  if (st.health >= 9) return 'e_gap_year';
+
+  return 'e_normal_grad';
+}
+
+function finishSimulation(endingId) {
+  const ending = ENDINGS.find(e => e.id === endingId) || ENDINGS[0];
+  const s = state.sim;
+
+  const isNew = !state.unlockedEndings.includes(ending.id);
+  if (isNew) {
+    state.unlockedEndings.push(ending.id);
+    saveProgress();
+    updateHeaderStats();
+  }
+
+  const rarityLabels = {
+    SSR: { text: '传说结局 · SSR', cls: 'bg-amber-400 text-gray-900' },
+    SR:  { text: '史诗结局 · SR',  cls: 'bg-purple-500 text-white' },
+    R:   { text: '稀有结局 · R',   cls: 'bg-blue-500 text-white' },
+    N:   { text: '普通/彩蛋 · N',  cls: 'bg-stone-200 text-gray-800' }
+  };
+  const r = rarityLabels[ending.rarity];
+
+  const badge = document.getElementById('ending-rarity-badge');
+  badge.textContent = `${r.text} · ${ending.tag}`;
+  badge.className = `inline-block px-3 py-1 rounded-full text-xs font-extrabold tracking-wider mb-3 ${r.cls}`;
+
+  document.getElementById('ending-title').textContent = ending.title;
+  document.getElementById('ending-subtitle').textContent = `${s.major.college} · ${s.major.name}（${s.major.years}年制）`;
+  document.getElementById('ending-story').textContent = ending.desc;
+
+  const newBadge = document.getElementById('ending-new-badge');
+  if (isNew) newBadge.classList.remove('hidden');
+  else newBadge.classList.add('hidden');
+
+  const statsGrid = document.getElementById('ending-stats-grid');
+  statsGrid.innerHTML = `
+    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200"><div class="text-[11px] text-gray-500">智商</div><div class="font-bold text-indigo-700">${s.stats.iq}</div></div>
+    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200"><div class="text-[11px] text-gray-500">魅力</div><div class="font-bold text-pink-600">${s.stats.charm}</div></div>
+    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200"><div class="text-[11px] text-gray-500">体质</div><div class="font-bold text-emerald-600">${s.stats.health}</div></div>
+    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200"><div class="text-[11px] text-gray-500">家境</div><div class="font-bold text-amber-600">${s.stats.wealth}</div></div>
+    <div class="p-2.5 rounded-xl bg-red-50 border border-red-200"><div class="text-[11px] text-gray-500">最终GPA</div><div class="font-bold text-[#8B1E24]">${s.stats.gpa.toFixed(2)}</div></div>
+    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200"><div class="text-[11px] text-gray-500">心态</div><div class="font-bold text-sky-700">${s.stats.mood}</div></div>
+  `;
+
+  showView('view-ending');
+  lucide.createIcons();
+}
+
+// ==================== 11. MODALS (GALLERY & ENCYCLOPEDIA) ====================
+function openGallery() {
+  document.getElementById('modal-gallery-count').textContent = `${state.unlockedEndings.length}/${ENDINGS.length}`;
+  const grid = document.getElementById('gallery-grid');
+  grid.innerHTML = '';
+
+  ENDINGS.forEach(e => {
+    const unlocked = state.unlockedEndings.includes(e.id);
+    const card = document.createElement('div');
+    card.className = `p-3.5 rounded-xl border ${unlocked ? 'bg-white border-amber-300 shadow-2xs' : 'bg-stone-50 border-stone-200 opacity-65'}`;
+    card.innerHTML = unlocked ? `
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="font-bold text-sm text-gray-900">${e.title}</span>
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.rarity === 'SSR' ? 'bg-amber-100 text-amber-800' : e.rarity === 'SR' ? 'bg-purple-100 text-purple-800' : e.rarity === 'R' ? 'bg-blue-100 text-blue-800' : 'bg-gray-200 text-gray-700'}">${e.rarity}</span>
+      </div>
+      <p class="text-xs text-gray-600 leading-relaxed">${e.desc}</p>
+    ` : `
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="font-bold text-sm text-gray-400">???（未解锁）</span>
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-500">${e.rarity}</span>
+      </div>
+      <p class="text-xs text-gray-400">标签提示：${e.tag}</p>
+    `;
+    grid.appendChild(card);
+  });
+
+  const modal = document.getElementById('modal-gallery');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeGallery() {
+  const modal = document.getElementById('modal-gallery');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function openMajorEncyclopedia() {
+  renderEncyclopedia('');
+  const modal = document.getElementById('modal-majors');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function renderEncyclopedia(q) {
+  const list = document.getElementById('encyclopedia-list');
+  const query = q.trim().toLowerCase();
+  const items = SCU_MAJORS.filter(m => !query || m.name.toLowerCase().includes(query) || m.college.toLowerCase().includes(query) || m.campus.toLowerCase().includes(query));
+  list.innerHTML = items.map(m => `
+    <div class="p-3 rounded-xl border border-stone-200 bg-stone-50/70">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-bold text-sm text-gray-900">${m.name}</span>
+        <span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-[#8B1E24] font-semibold">${m.cat}</span>
+      </div>
+      <div class="text-xs text-gray-500 mt-1">${m.college} · ${m.years}年制 · ${m.campus}</div>
+    </div>
+  `).join('');
+}
+
+function closeMajorEncyclopedia() {
+  const modal = document.getElementById('modal-majors');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+// ==================== 12. EVENT BINDINGS ====================
+document.addEventListener('DOMContentLoaded', () => {
+  loadProgress();
+  updateHeaderStats();
+  lucide.createIcons();
+
+  document.getElementById('nav-home-btn').addEventListener('click', () => showView('view-home'));
+  document.getElementById('btn-start-game').addEventListener('click', () => {
+    drawTalents();
+    showView('view-talents');
+  });
+  document.getElementById('btn-reroll-talents').addEventListener('click', drawTalents);
+  document.getElementById('btn-to-setup').addEventListener('click', () => {
+    initSetupScreen();
+    showView('view-setup');
+  });
+  document.getElementById('btn-random-attrs').addEventListener('click', randomizeAttrs);
+  document.getElementById('btn-random-major').addEventListener('click', () => {
+    const m = SCU_MAJORS[Math.floor(Math.random() * SCU_MAJORS.length)];
+    selectMajor(m);
+  });
+
+  document.getElementById('major-search').addEventListener('input', renderMajorList);
+  document.getElementById('major-category-filter').addEventListener('change', renderMajorList);
+  document.getElementById('major-college-filter').addEventListener('change', renderMajorList);
+  document.getElementById('btn-launch-sim').addEventListener('click', startSimulation);
+
+  document.getElementById('btn-abort-game').addEventListener('click', () => {
+    drawTalents();
+    showView('view-talents');
+  });
+  document.getElementById('btn-play-again').addEventListener('click', () => {
+    drawTalents();
+    showView('view-talents');
+  });
+
+  document.getElementById('btn-open-gallery').addEventListener('click', openGallery);
+  document.getElementById('btn-home-gallery').addEventListener('click', openGallery);
+  document.getElementById('btn-ending-gallery').addEventListener('click', openGallery);
+  document.getElementById('btn-close-gallery').addEventListener('click', closeGallery);
+
+  document.getElementById('btn-open-majors').addEventListener('click', openMajorEncyclopedia);
+  document.getElementById('btn-close-majors').addEventListener('click', closeMajorEncyclopedia);
+  document.getElementById('encyclopedia-search').addEventListener('input', (e) => renderEncyclopedia(e.target.value));
+
+  document.getElementById('btn-copy-result').addEventListener('click', () => {
+    const s = state.sim;
+    const title = document.getElementById('ending-title').textContent;
+    const txt = `【川大人生模拟器】我在四川大学${s.major.college}读了${s.major.name}（${s.major.years}年），最终GPA ${s.stats.gpa.toFixed(2)}，解锁了「${title}」结局！`;
+    const label = document.getElementById('copy-btn-text');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => {
+        label.textContent = '已复制战报！';
+        setTimeout(() => label.textContent = '复制川大战报', 2000);
+      }).catch(() => fallbackCopy(txt, label));
+    } else {
+      fallbackCopy(txt, label);
+    }
+  });
+});
+
+function fallbackCopy(text, label) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    label.textContent = '已复制战报！';
+    setTimeout(() => label.textContent = '复制川大战报', 2000);
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
